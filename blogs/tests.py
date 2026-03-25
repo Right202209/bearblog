@@ -918,6 +918,41 @@ class ResolveAddressTests(TestCase):
 
 
 @mock.patch.dict(os.environ, {'MAIN_SITE_HOSTS': 'testserver'})
+class HomeTemplateLayoutTests(TestCase):
+    def setUp(self):
+        Stylesheet.objects.create(title='Default', identifier='default', css='')
+        self.user = User.objects.create_user(username='homeuser', password='pass')
+        self.blog = Blog.objects.create(
+            user=self.user,
+            title='Home Layout Blog',
+            subdomain='homelayout',
+            content='Welcome to the homepage.',
+            meta_description='Notes and essays.',
+        )
+        Post.objects.create(
+            blog=self.blog,
+            uid='home1',
+            title='First Post',
+            slug='first-post',
+            published_date=timezone.now(),
+            content='Post body',
+            meta_description='Short summary for the first post.',
+            all_tags=json.dumps(['notes']),
+        )
+
+    def test_homepage_shows_intro_and_recent_notes_section(self):
+        response = self.client.get('/', SERVER_NAME='homelayout.testserver')
+        content = response.content.decode()
+        self.assertIn('Welcome to the homepage.', content)
+        self.assertIn('Recent notes', content)
+        self.assertIn('Short summary for the first post.', content)
+        self.assertIn('#notes', content)
+        self.assertIn('site-verification-token', content)
+        self.assertNotIn('look-for-the-bear-necessities', content)
+        self.assertNotIn('Powered by', content)
+
+
+@mock.patch.dict(os.environ, {'MAIN_SITE_HOSTS': 'testserver'})
 class FeedTagTitleTests(TestCase):
     def setUp(self):
         Stylesheet.objects.create(title='Default', identifier='default', css='')

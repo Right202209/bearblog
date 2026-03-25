@@ -15,7 +15,7 @@
 {% block seo %}
 {% if not blog.reviewed %}<meta name="robots" content="noindex, nofollow">{% endif %}
 
-<meta name="{{ blog.subdomain }}" content="look-for-the-bear-necessities">
+<meta name="{{ blog.subdomain }}" content="site-verification-token">
 
 {% include 'snippets/seo_tags.html' with site_name=blog.title title=blog.title type="website" url=blog.useful_domain description=meta_description image=blog.meta_image meta_tag=blog.meta_tag %}
 <link rel="alternate" type="application/atom+xml" href="/feed/" title="{{ blog.title }}">
@@ -34,22 +34,64 @@
 
 {% block heading %}{{ blog.title }}{% endblock %}
 
+{% block heading_meta %}
+{% if blog.meta_description %}
+<p class="site-description">{{ blog.meta_description }}</p>
+{% endif %}
+{% endblock %}
+
 {% block nav %}{% markdown content=blog.nav blog=blog post=None tz=tz %}{% endblock %}
 
 {% block content %}
+<section class="home-grid">
+    <section class="content-panel home-intro">
+        <div class="section-heading">
+            <p class="section-kicker">About</p>
+            <h2>{{ blog.title }}</h2>
+            <p class="section-summary">{{ blog.meta_description|default:"A quiet place for notes, drafts, and references." }}</p>
+        </div>
+        {% if blog.content %}
+        {% markdown content=blog.content blog=blog post=None tz=tz %}
+        {% else %}
+        <p>This is a personal notebook for ideas, references, and unfinished thoughts.</p>
+        {% endif %}
+    </section>
 
-{% if blog.content %}
-{% markdown content=blog.content blog=blog post=None tz=tz %}
+    <aside class="content-panel note-profile">
+        <p class="section-kicker">Notebook</p>
+        <h2>Index</h2>
+        <div class="metric-grid">
+            <div class="metric-item">
+                <span class="metric-label">Notes</span>
+                <strong>{{ posts|length }}</strong>
+            </div>
+            <div class="metric-item">
+                <span class="metric-label">Topics</span>
+                <strong>{{ blog.tags|length }}</strong>
+            </div>
+        </div>
+        <div class="profile-links">
+            <a class="inline-link" href="/{{ blog.blog_path }}/">Browse archive</a>
+            <a class="inline-link" href="/feed/">RSS feed</a>
+        </div>
+        {% if blog.tags|length > 0 %}
+        <div class="mini-topic-cloud">
+            {% for tag in blog.tags|slice:":6" %}
+            <a class="tag-chip" rel="nofollow" href="/{{ blog.blog_path }}/?q={{ tag|urlencode }}">#{{ tag }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </aside>
+</section>
 
-{% else %}
-{% include "snippets/post_list.html" %}
-{% endif %}
-
-{% if posts.empty %}
-<p>
-    No posts yet
-</p>
-{% endif %}
+<section class="content-panel home-feed">
+    <div class="section-heading">
+        <p class="section-kicker">Latest</p>
+        <h2>Recent notes</h2>
+        <p class="section-summary">Newest entries from the notebook, sorted by time.</p>
+    </div>
+    {% include "snippets/post_list.html" with show_description=True %}
+</section>
 
 {% if blog.analytics_active %}
     <script>
@@ -82,6 +124,6 @@
 </span>
 {% endif %}
 <span>
-    Powered by <a href="https://bearblog.dev">Bear <span role="img" class="bear" aria-label="ASCII bear logo">ʕ•ᴥ•ʔ</span></a>
+    {{ blog.title }}
 </span>
 {% endblock %}

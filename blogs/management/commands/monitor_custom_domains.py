@@ -5,14 +5,14 @@ import sentry_sdk
 from django.core.management.base import BaseCommand
 
 
-# Monitors a custom domain (justsketch.me) to verify it's serving Bear Blog content.
-# Checks for the bear-necessities meta tag, retries once after 5s, then falls back to
+# Monitors a custom domain (justsketch.me) to verify it's serving the site content.
+# Checks for the verification meta tag, retries once after 5s, then falls back to
 # the .bearblog.dev subdomain. If the subdomain works but the custom domain doesn't,
 # waits 10s to confirm and reboots the Caddy droplet via the DigitalOcean API.
 
 URL = "https://justsketch.me"
 FALLBACK_URL = "https://justsketchme.bearblog.dev"
-TARGET = "look-for-the-bear-necessities"
+TARGET = "site-verification-token"
 
 
 class Command(BaseCommand):

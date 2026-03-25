@@ -1,15 +1,12 @@
 <!DOCTYPE html>
 <html lang="{% block lang %}en{% endblock %}">
-{% if blog %}
-<!-- Powered by Bear Blog -->
-{% endif %}
 <head>
   {% block referrer %}
   {% endblock %}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
   
-  <title>{% block title %}Bear Blog{% endblock %}</title>
+  <title>{% block title %}Site{% endblock %}</title>
   {% block canonical %}{% endblock %}
   {% block seo %}{% endblock %}
   {% block imports %}{% endblock %}  
@@ -36,24 +33,29 @@
     Development server: {{ request.get_host }}
   </p>
   {% endif %}
-  <header>
-    <a class="title" href="{% block heading-link %}/{% endblock %}">
-      <h1>
-        {% block heading %}
-        <span class="bear" role="img" aria-label="ASCII bear logo">ʕ•ᴥ•ʔ</span> Bear
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-title-group">
+        <a class="title" href="{% block heading-link %}/{% endblock %}">
+          <h1>
+            {% block heading %}
+            Site
+            {% endblock %}
+          </h1>
+        </a>
+        {% block heading_meta %}{% endblock %}
+      </div>
+      <nav class="site-nav">
+        {% block nav %}
         {% endblock %}
-      </h1>
-    </a>
-    <nav>
-      {% block nav %}
-      {% endblock %}
-    </nav>
+      </nav>
+    </div>
   </header>
-  <main>
+  <main class="site-main">
     {% block content %}
     {% endblock %}
   </main>
-  <footer>
+  <footer class="site-footer">
     {% block footer %}
     {% include 'snippets/dashboard_footer.html' %}
     {% endblock %}
@@ -126,5 +128,4 @@
     {% endif %}
 </body>
 <!-- ID: {{ blog.subdomain }} -->
-<!-- {% if blog.user.settings.upgraded %}🐻{% else %}🌱{% endif %} -->
 </html>

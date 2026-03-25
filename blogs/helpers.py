@@ -23,6 +23,8 @@ import hashlib
 
 from blogs.models import Blog, Post
 
+SITE_VERIFICATION_TOKEN = "site-verification-token"
+
 
 def is_protected(subdomain):
     protected_subdomains = [
@@ -77,7 +79,7 @@ def check_records(domain):
     if not domain:
         return
     verification_string = subprocess.Popen(["dig", "-t", "txt", domain, '+short'], stdout=subprocess.PIPE).communicate()[0]
-    return ('look-for-the-bear-necessities' in str(verification_string))
+    return SITE_VERIFICATION_TOKEN in str(verification_string)
 
 
 def check_connection(blog):
@@ -87,7 +89,7 @@ def check_connection(blog):
         try:
             user_agent = os.environ.get("ADMIN_USER_AGENT", "")
             response = requests.request("GET", blog.useful_domain, headers={"User-Agent": user_agent}, allow_redirects=False, timeout=10)
-            return (f'<meta name="{ blog.subdomain }" content="look-for-the-bear-necessities">' in response.text)
+            return f'<meta name="{ blog.subdomain }" content="{ SITE_VERIFICATION_TOKEN }">' in response.text
         except ConnectionError:
             return False
         except ReadTimeout:

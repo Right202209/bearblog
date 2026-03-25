@@ -15,7 +15,7 @@
 {% block seo %}
     {% if not blog.reviewed %}<meta name="robots" content="noindex, nofollow">{% endif %}
 
-    <meta name="{{ blog.subdomain }}" content="look-for-the-bear-necessities">
+    <meta name="{{ blog.subdomain }}" content="site-verification-token">
     <meta name="token" content="{{ post.uid }}">
 
     {% include 'snippets/seo_tags.html' with site_name=blog.title title=post.title type="article" url=full_path description=meta_description image=meta_image meta_tag=blog.meta_tag %}
@@ -52,6 +52,12 @@
 
 {% block heading %}{{ blog.title }}{% endblock %}
 
+{% block heading_meta %}
+{% if blog.meta_description %}
+<p class="site-description">{{ blog.meta_description }}</p>
+{% endif %}
+{% endblock %}
+
 {% block nav %}{% markdown content=blog.nav blog=blog post=post tz=tz %}{% endblock %}
 
 {% block content %}
@@ -66,72 +72,82 @@
         </p>
     {% endif %}
 
-    {% if not post.is_page %}
-        <h1>{{ post.title|safe_title }}</h1>
+    <article class="article-shell">
+        {% if not post.is_page %}
+            <header class="article-header">
+                <p class="section-kicker">Note</p>
+                <h1>{{ post.title|safe_title }}</h1>
+                <p class="article-meta">
+                    <i>
+                        {% include './snippets/formatted_date.html' with date=post.published_date %}
+                    </i>
+                    <span class="article-separator">/</span>
+                    <a href="/{{ blog.blog_path }}/">Back to archive</a>
+                </p>
+            </header>
+        {% endif %}
 
-        <p>
-            <i>
-                {% include './snippets/formatted_date.html' with date=post.published_date %}
-            </i>
-        </p>
-    {% endif %}
+        <div class="article-body">
+            {% markdown content=post.content blog=blog post=post tz=tz %}
+        </div>
 
-    {% markdown content=post.content blog=blog post=post tz=tz %}
-
-    {% if canonical_url != full_path %}
-        <p>
-            <small>
-                <a href="{{ canonical_url }}">View original</a>
-            </small>
-        </p>
-    {% endif %}
-
-    {% if not preview %}
-        {% if post.tags|length > 0 %}
-            <p class="tags">
-                {% for tag in post.tags %}
-                    <a rel="nofollow" href="/{{ blog.blog_path }}/?q={{tag|urlencode}}">#{{ tag }}</a>
-                {% endfor %}
+        {% if canonical_url != full_path %}
+            <p class="article-source">
+                <small>
+                    <a href="{{ canonical_url }}">View original source</a>
+                </small>
             </p>
         {% endif %}
 
-        {% if post.make_discoverable %}
-            {% include 'snippets/upvote_form.html' with post=post upvoted=upvoted %}
-        {% endif %}
+        {% if not preview %}
+            {% if post.tags|length > 0 %}
+                <p class="post-tags">
+                    {% for tag in post.tags %}
+                        <a class="tag-chip" rel="nofollow" href="/{{ blog.blog_path }}/?q={{tag|urlencode}}">#{{ tag }}</a>
+                    {% endfor %}
+                </p>
+            {% endif %}
 
-        {% if blog.analytics_active %}
-            <script>
-            window.addEventListener("load", () => {
-                if (navigator.webdriver !== true) {
-                    const sendHit = score => {
-                        const params = new URLSearchParams({
-                            blog: "{{ blog.subdomain }}",
-                            token: "{{ post.uid }}",
-                            referrer: document.referrer.includes("{{ blog.blank_useful_domain }}") ? "" : document.referrer,
-                            title: "",
-                            score: score
-                        });
-                        new Image().src = `/hit/?${params.toString()}`;
-                    };
+            {% if post.make_discoverable %}
+                <div class="article-actions">
+                    {% include 'snippets/upvote_form.html' with post=post upvoted=upvoted %}
+                </div>
+            {% endif %}
 
-                    document.addEventListener('touchmove', () => sendHit(100), { once: true });
-                    document.addEventListener('mousemove', () => sendHit(100), { once: true });
-                }
-            });
-            </script>
+            {% if blog.analytics_active %}
+                <script>
+                window.addEventListener("load", () => {
+                    if (navigator.webdriver !== true) {
+                        const sendHit = score => {
+                            const params = new URLSearchParams({
+                                blog: "{{ blog.subdomain }}",
+                                token: "{{ post.uid }}",
+                                referrer: document.referrer.includes("{{ blog.blank_useful_domain }}") ? "" : document.referrer,
+                                title: "",
+                                score: score
+                            });
+                            new Image().src = `/hit/?${params.toString()}`;
+                        };
+
+                        document.addEventListener('touchmove', () => sendHit(100), { once: true });
+                        document.addEventListener('mousemove', () => sendHit(100), { once: true });
+                    }
+                });
+                </script>
+            {% endif %}
         {% endif %}
-    {% endif %}
+    </article>
 
 {% endblock %}
 
 
 {% block footer %}
     {% if blog.user.settings.upgraded and blog.footer_directive %}
-        <span id="footer-directive">
-            {% markdown content=blog.footer_directive blog=blog post=post tz=tz %}
-        </span>
+    <span id="footer-directive">
+        {% markdown content=blog.footer_directive blog=blog post=post tz=tz %}
+    </span>
     {% endif %}
     <span>
-        Powered by <a href="https://bearblog.dev">Bear <span role="img" class="bear" aria-label="ASCII bear logo">ʕ•ᴥ•ʔ</span></a>
+        {{ blog.title }}
     </span>
 {% endblock %}
