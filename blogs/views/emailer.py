@@ -1,7 +1,5 @@
-from curses.ascii import HT
 import re
 
-import djqscsv
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -25,6 +23,8 @@ def email_list(request, id):
     subscribers = Subscriber.objects.filter(blog=blog).order_by('subscribed_date')
 
     if request.GET.get("export-csv", ""):
+        import djqscsv
+
         subscribers = subscribers.values('email_address', 'subscribed_date')
         return djqscsv.render_to_csv_response(subscribers)
 

@@ -5,7 +5,10 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-from allauth.account.models import EmailAddress
+try:
+    from allauth.account.models import EmailAddress
+except ImportError:
+    EmailAddress = None
 
 from zoneinfo import ZoneInfo
 import os
@@ -117,6 +120,8 @@ class Blog(models.Model):
     
     @property
     def user_email_verified(self):
+        if EmailAddress is None:
+            return False
         return EmailAddress.objects.filter(user=self.user, verified=True).exists()
 
     @property

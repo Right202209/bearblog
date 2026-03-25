@@ -46,13 +46,8 @@ X_FRAME_OPTIONS = 'ALLOWALL'
 
 INTERNAL_IPS = ['127.0.0.1']
 
-# Application definition
-SITE_ID = 1
-
 INSTALLED_APPS = [
     'judoscale.django',
-    'django.contrib.admin',
-    'django.contrib.sites',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -60,15 +55,12 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.humanize',
     'blogs.apps.BlogsConfig',
-    'allauth.account',
-    'allauth.socialaccount',
     'debug_toolbar',
     'pygmentify',
 ]
 
 AUTHENTICATION_BACKENDS = (
     'django.contrib.auth.backends.ModelBackend',
-    'allauth.account.auth_backends.AuthenticationBackend',
 )
 
 MIDDLEWARE = [
@@ -84,7 +76,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'conf.urls'
@@ -110,18 +101,6 @@ TEMPLATES = [
 
 
 WSGI_APPLICATION = 'conf.wsgi.application'
-
-# All-auth setup
-ACCOUNT_AUTHENTICATION_METHOD = 'email'
-if not DEBUG:
-    ACCOUNT_EMAIL_VERIFICATION = 'none'
-    ACCOUNT_CONFIRM_EMAIL_ON_GET = True
-    ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_USERNAME_REQUIRED = False
-ACCOUNT_SIGNUP_PASSWORD_ENTER_TWICE = False
-ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 90 # 90 days
 
 # Database
@@ -202,10 +181,7 @@ GEOIP_PATH = "geoip/"
 # Enable WhiteNoise's GZip compression of static assets.
 STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
 
-LOGIN_REDIRECT_URL = '/dashboard/'
-
 # Emailer
-ACCOUNT_EMAIL_SUBJECT_PREFIX = '' # Allauth email setting
 DEFAULT_FROM_EMAIL = "Bear Blog Admin <no-reply@mg.bearblog.dev>"
 SERVER_EMAIL = "Bear Blog Admin <no-reply@mg.bearblog.dev>"
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

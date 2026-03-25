@@ -1,6 +1,8 @@
 # ʕ•ᴥ•ʔ Bear
 ## https://bearblog.dev
 
+This branch is a frontend-only cut of the project. It keeps the public blog experience and removes routed access to dashboard, signup, account, staff, and other management features.
+
 ## Free, no-nonsense, super-fast blogging
 ### No javascript, no stylesheets, no trackers. Just your words.
 
