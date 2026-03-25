@@ -953,6 +953,45 @@ class HomeTemplateLayoutTests(TestCase):
 
 
 @mock.patch.dict(os.environ, {'MAIN_SITE_HOSTS': 'testserver'})
+class PostTemplateEditorTests(TestCase):
+    def setUp(self):
+        Stylesheet.objects.create(title='Default', identifier='default', css='')
+        self.user = User.objects.create_user(username='templateuser', password='pass')
+        self.blog = Blog.objects.create(
+            user=self.user,
+            title='Template Blog',
+            subdomain='template-blog',
+            post_template='title: Starter title\nmeta_description: Starter description\n___\nHello from the template body.',
+        )
+        self.client.login(username='templateuser', password='pass')
+
+    def test_post_template_page_renders_split_editor_fields(self):
+        response = self.client.get(f'/{self.blog.subdomain}/dashboard/post-template/')
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn('Starter title', content)
+        self.assertIn('Starter description', content)
+        self.assertIn('Hello from the template body.', content)
+        self.assertIn('Update template', content)
+
+    def test_post_template_page_saves_header_and_body(self):
+        response = self.client.post(
+            f'/{self.blog.subdomain}/dashboard/post-template/',
+            {
+                'header_content': 'title: Fresh template\nmeta_description: Saved from editor',
+                'body_content': 'This body now appears in new posts.',
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+
+        self.blog.refresh_from_db()
+        self.assertEqual(
+            self.blog.post_template,
+            'title: Fresh template\nmeta_description: Saved from editor\n___\nThis body now appears in new posts.',
+        )
+
+
+@mock.patch.dict(os.environ, {'MAIN_SITE_HOSTS': 'testserver'})
 class FeedTagTitleTests(TestCase):
     def setUp(self):
         Stylesheet.objects.create(title='Default', identifier='default', css='')

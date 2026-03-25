@@ -8,14 +8,85 @@
     {{ request.user.settings.dashboard_styles | safe }}
 {% endblock %}
 
+{% block nav %}{% include '../snippets/dashboard_nav.html' %}{% endblock %}
+
 {% block content %}
 <h1>Post template</h1>
+
+{% if error_messages %}
+<p style="color:lightsalmon">
+    {% for error_message in error_messages %}
+        {{ error_message }}<br>
+    {% endfor %}
+</p>
+{% endif %}
+
 <form method="POST" class="post-form full-width">
-    {% csrf_token %}
-    <p>
-        <button type="button" onclick="event.preventDefault(); window.location = '/{{ blog.subdomain }}/dashboard/posts/'">&#8592; Back</button>
-        <button type="submit">Update</button>
+    <p class="sticky-controls">
+        <button type="button" onclick="event.preventDefault(); sessionStorage.clear(); window.location = '{% url 'posts_edit' id=blog.subdomain %}'">
+            &#8592; Back
+        </button>
+        <button type="submit">Update template</button>
     </p>
-    {{ form.as_p }}
+
+    <details style="font-size: 12px; margin-bottom: 10px;">
+        <summary>
+            Attributes
+        </summary>
+        <p>
+            title: My next post<br>
+            meta_description: A short description for previews.<br>
+            tags: {% if blog.tags %}{{ blog.tags|join:", " }}{% else %}notes, writing, thoughts{% endif %}<br>
+            canonical_url: https://example.com/post<br>
+            lang: en<br>
+            make_discoverable: true
+        </p>
+        <p>
+            Anything you add here will pre-populate every new post.
+        </p>
+        <a href="https://docs.bearblog.dev/post" target="_blank">
+            More info
+        </a>
+    </details>
+
+    {% csrf_token %}
+
+    <div
+        id="header_content"
+        class="editable"
+        contenteditable="true"
+        style="margin-bottom:-1px; border-bottom: 1px solid lightgrey;"
+    >
+        {% if template_header %}
+        <b>{{ template_header|linebreaksbr }}</b>
+        {% else %}
+        <b>title:</b> <br>
+        <b>meta_description:</b> <br>
+        <b>tags:</b> {% if blog.tags %}{{ blog.tags|join:", " }}{% endif %}
+        {% endif %}
+    </div>
+
+    <input type="hidden" id="hidden_header_content" name="header_content">
+
+    <textarea
+        name="body_content"
+        id="body_content"
+        style="min-height: 500px;border-top: 1px solid lightgrey;"
+        placeholder="Write the default body content for new posts..."
+    >{{ template_body }}</textarea>
+
+    <span class="helptext sticky">
+        <span>
+            <a href='https://herman.bearblog.dev/markdown-cheatsheet/' target='_blank'>Markdown syntax</a>
+        </span>
+        <span>
+            <a id='upload-image'>Insert media</a> |
+            <a href="{% url 'media_center' id=blog.subdomain %}" target="_blank">Media</a> |
+            <a id="preview">Preview</a>
+        </span>
+    </span>
 </form>
+
+{% include '../snippets/editor_functions.html' with blog=blog %}
+{{ request.user.settings.dashboard_footer | safe }}
 {% endblock %}

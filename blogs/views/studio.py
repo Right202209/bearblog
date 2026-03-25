@@ -16,7 +16,7 @@ import random
 import string
 
 from blogs.backup import backup_in_thread
-from blogs.forms import AdvancedSettingsForm, BlogForm, DashboardCustomisationForm, PostTemplateForm
+from blogs.forms import AdvancedSettingsForm, BlogForm, DashboardCustomisationForm
 from blogs.helpers import check_connection, is_protected, salt_and_hash
 from blogs.models import Blog, Post, Upvote
 from blogs.subscriptions import get_subscriptions, normalize_plan_type
@@ -161,6 +161,30 @@ def parse_raw_homepage(blog, header_content, body_content):
     blog.last_modified = timezone.now()
     blog.save()
     return error_messages
+
+
+def split_post_template(post_template):
+    if not post_template:
+        return "", ""
+
+    template_parts = post_template.split("___", 1)
+    if len(template_parts) == 2:
+        return template_parts[0].strip(), template_parts[1].lstrip('\r\n')
+
+    return post_template.strip(), ""
+
+
+def combine_post_template(header_content, body_content):
+    normalized_header = header_content.strip()
+
+    if not normalized_header and not body_content.strip():
+        return ""
+
+    if body_content:
+        separator = "\n___\n" if normalized_header else "___\n"
+        return f"{normalized_header}{separator}{body_content}"
+
+    return normalized_header
 
 
 @login_required
@@ -327,12 +351,7 @@ def post(request, id, uid=None):
             error_messages.append(f"Header attribute error - your post has not been saved. Error: {str(error)}")
             post.content = body_content
 
-    template_header = ""
-    template_body = ""
-    if blog.post_template:
-        template_parts = blog.post_template.split("___", 1)
-        if len(template_parts) == 2:
-            template_header, template_body = template_parts
+    template_header, template_body = split_post_template(blog.post_template)
 
     return render(request, 'studio/post_edit.html', {
         'blog': blog,
@@ -479,17 +498,31 @@ def post_template(request, id):
     else:
         blog = get_object_or_404(Blog, user=request.user, subdomain=id)
 
+    error_messages = []
+    template_header, template_body = split_post_template(blog.post_template)
+
     if request.method == "POST":
-        form = PostTemplateForm(request.POST, instance=blog)
-        if form.is_valid():
-            blog_info = form.save(commit=False)
-            blog_info.save()
-    else:
-        form = PostTemplateForm(instance=blog)
+        header_content = request.POST.get("header_content", "")
+        body_content = request.POST.get("body_content", "")
+        raw_template = request.POST.get("post_template")
+
+        if len(body_content) > 1000000:
+            error_messages.append("Your content is too long. This is a safety feature to prevent abuse. If you're sure you need more, please contact support.")
+        else:
+            if header_content or body_content:
+                blog.post_template = combine_post_template(header_content, body_content)
+            elif raw_template is not None:
+                blog.post_template = raw_template
+
+            blog.save(update_fields=['post_template'])
+            template_header, template_body = split_post_template(blog.post_template)
 
     return render(request, 'studio/post_template_edit.html', {
         'blog': blog,
-        'form': form})
+        'error_messages': error_messages,
+        'template_header': template_header,
+        'template_body': template_body,
+    })
 
 
 @login_required
